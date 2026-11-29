@@ -6,6 +6,7 @@ const COLLECT_URL = 'https://script.google.com/macros/s/AKfycbynAzsL4BpiQJbPaEZM
 
 // 2) 시연용 칸 데이터 (QR 키는 QR 주소 안에만 들어감)
 //    line: 호선, key: QR 키, temp: 현재 온도(시연용), pos: 몇 번째 칸, cars: 열차 전체 칸 수
+//    ui: 'B'이면 B 인터페이스로 열림(없으면 A)
 //    ※ 칸 번호와 key를 바꾸면 이미 인쇄한 QR이 작동하지 않습니다.
 const CARS = {
   // 2호선 한 열차(10칸)의 1~5번째 칸 — 스티커 5장
@@ -14,6 +15,12 @@ const CARS = {
   '2048':   { line: '2', key: 'ZVRCHE', temp: 18.3, pos: 3, cars: 10 },
   '2049':   { line: '2', key: '3N6JAQ', temp: 20.4, pos: 4, cars: 10 },
   '2050':   { line: '2', key: 'ZC6H5A', temp: 21.9, pos: 5, cars: 10 },
+  // 8호선 한 열차(10칸)의 1~5번째 칸 — B 인터페이스 비교용, 온도·칸 수는 2호선과 같음
+  '8046':   { line: '8', key: '6KZSBD', temp: 17.5, pos: 1, cars: 10, ui: 'B' },
+  '8047':   { line: '8', key: 'SSBSHP', temp: 18.2, pos: 2, cars: 10, ui: 'B' },
+  '8048':   { line: '8', key: 'S6THEC', temp: 18.3, pos: 3, cars: 10, ui: 'B' },
+  '8049':   { line: '8', key: 'GZXT4S', temp: 20.4, pos: 4, cars: 10, ui: 'B' },
+  '8050':   { line: '8', key: 'A5WUAK', temp: 21.9, pos: 5, cars: 10, ui: 'B' },
   // 4호선, 7호선 각 1장
   '4106':   { line: '4', key: 'H2D6VN', temp: 21.5, pos: 6, cars: 10 },
   '7123':   { line: '7', key: 'B9X3LW', temp: 20.2, pos: 3, cars: 8 },
@@ -25,6 +32,7 @@ const CARS = {
 const TRAIN_TEMPS = {
   '2': [17.5, 18.2, 18.3, 20.4, 21.9, 22.6, 21.2, 19.8, 18.9, 20.7],
   '4': [19.6, 20.3, 18.8, 19.1, 20.9, 21.5, 22.4, 20.0, 18.6, 19.4],
+  '8': [17.5, 18.2, 18.3, 20.4, 21.9, 22.6, 21.2, 19.8, 18.9, 20.7],
   '7': [21.8, 20.9, 20.2, 19.0, 18.4, 19.7, 22.3, 21.1],
 };
 

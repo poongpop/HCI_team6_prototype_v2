@@ -72,7 +72,7 @@ body[data-page="urgent"] .hero,body.urgent-done .hero{background:linear-gradient
 <div class="study-overlay off" id="demoOnce"><div class="study-intro"><span class="study-eyebrow">안내</span><h2>수업용 프로토타입</h2><p class="demo-once">HCI 6조 수업용 프로토타입이에요. <b>실제 민원은 접수되지 않으며</b>, 화면의 칸·온도 정보와 처리 단계는 시연용 예시예요.</p><button id="demoOk" type="button">확인</button><small class="app-ver"></small></div></div>
 <div class="study-overlay off" id="studyIntro"><div class="study-intro"><span class="study-eyebrow">HCI 6조 사용성 평가</span><h2>민원 접수 웹 체험</h2><p class="demo-once">수업용 프로토타입이에요. <b>실제 민원은 접수되지 않으며</b>, 화면의 칸·온도 정보와 처리 단계는 시연용 예시예요.</p><p>동의하면 클릭한 버튼, 화면 이동 경로, 화면별 체류시간, 과업 완료 여부, <b>접수한 민원 내용과 입력한 글</b>을 기록합니다.</p><p>입력칸에 이름이나 연락처 같은 개인정보는 쓰지 말아 주세요. 참여를 원하지 않으면 종료해 주세요.</p><label for="pid">참가자 코드</label><input id="pid" maxlength="24" placeholder="예: P01" autocomplete="off" value=""><button id="studyStart" type="button">동의하고 시작하기</button><small class="app-ver"></small></div></div>
 <script src="assets/config.js"></script>
-<script>const APP_VERSION='v2.10';document.querySelectorAll('.app-ver').forEach(e=>e.textContent='버전 '+APP_VERSION)</script>
+<script>const APP_VERSION='v2.11';document.querySelectorAll('.app-ver').forEach(e=>e.textContent='버전 '+APP_VERSION)</script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s),main=$('#main');
@@ -80,6 +80,8 @@ const P=new URLSearchParams(location.search);
 const carNo=(P.get('car')||'').trim(), qrKey=(P.get('key')||'').trim();
 const valid=verifyQr(carNo,qrKey);
 const C=valid?CARS[carNo]:null;
+// 인터페이스 버전: 칸 설정의 ui 값(없으면 A). B 화면은 UI==='B' 조건으로 나눠서 만듦
+const UI=(C&&C.ui)||'A';document.body.dataset.ui=UI;
 const LINE_COLOR={'1':'#0052A4','2':'#00A84D','3':'#EF7C1C','4':'#00A5DE','5':'#996CAC','6':'#CD7C2F','7':'#747F00','8':'#E6186C'};
 const state={page:valid?'report':'block',category:null,selection:null,role:null,photos:0,feedback:false,receipt:null};
 window.__qrValid=valid;
@@ -189,7 +191,7 @@ function accrue(){if(!session||session.endedAt||!activeStart)return;const elapse
 function syncPage(){if(!session||session.endedAt)return;const p=currentPage();if(p!==page){accrue();add('page_leave',page);page=p;activeStart=document.hidden?0:now();add('page_view',page);if(page==='done'){if(window.__submission){session.submission=window.__submission;add('submit_content',`${window.__submission.category}:${window.__submission.selection}`,{...window.__submission})}session.success=true;session.endedAt=now();session.durationMs=session.endedAt-session.startedAt;addFinal('task_success','민원 접수 완료');const sent=upload();renderExport(sent)}}}
 function addFinal(type,label){session.events.push({at:now(),elapsedMs:now()-session.startedAt,type,label});save()}
 function renderExport(sent){if(!sent||document.getElementById('sentNote'))return;const target=document.querySelector('#main .receipt');if(!target)return;const n=document.createElement('p');n.id='sentNote';n.className='sent-note';n.textContent='✓ 평가 기록이 수집 서버로 전송되었어요';target.insertAdjacentElement('afterend',n)}
-function start(){const code=document.getElementById('pid').value.trim();if(!/^[\w가-힣ㄱ-ㅎㅏ-ㅣ-]{1,24}$/.test(code)){alert('참가자 코드를 1~24자로 입력해 주세요.');return}const t=now();session={id:`${code}-${t}-${Math.random().toString(36).slice(2,7)}`,participant:code,car:new URLSearchParams(location.search).get('car')||'',startedAt:t,endedAt:null,durationMs:0,success:false,screenMs:{},events:[],version:3,appVersion:(typeof APP_VERSION!=='undefined'?APP_VERSION:'')};page=currentPage();activeStart=t;document.getElementById('studyIntro').classList.add('off');add('task_start','평가 시작');add('page_view',page)}
+function start(){const code=document.getElementById('pid').value.trim();if(!/^[\w가-힣ㄱ-ㅎㅏ-ㅣ-]{1,24}$/.test(code)){alert('참가자 코드를 1~24자로 입력해 주세요.');return}const t=now();session={id:`${code}-${t}-${Math.random().toString(36).slice(2,7)}`,participant:code,car:new URLSearchParams(location.search).get('car')||'',startedAt:t,endedAt:null,durationMs:0,success:false,screenMs:{},events:[],version:3,appVersion:(typeof APP_VERSION!=='undefined'?APP_VERSION:''),ui:((typeof CARS!=='undefined'&&CARS[new URLSearchParams(location.search).get('car')]||{}).ui||'A')};page=currentPage();activeStart=t;document.getElementById('studyIntro').classList.add('off');add('task_start','평가 시작');add('page_view',page)}
 // QR로 정상 접속했을 때만 평가 시작 화면을 띄움. 주소에 study=off를 붙이면 기록 없이 시연만 함
 const P=new URLSearchParams(location.search);
 if(window.__qrValid&&P.get('study')!=='off')document.getElementById('studyIntro').classList.remove('off');
