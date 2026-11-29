@@ -2,6 +2,8 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>// PC(넓은 화면 + 마우스)에서 직접 열면 휴대폰 크기 화면(pc.html)으로 옮겨서 보여줌. 휴대폰·iframe 안에서는 그대로
+(function(){try{var q=new URLSearchParams(location.search);if(window.top===window.self&&!q.has('nopc')&&matchMedia('(min-width: 700px) and (pointer: fine)').matches){location.replace('pc.html'+location.search+location.hash)}}catch(e){}})();</script>
 <title>지하철 QR 민원 접수 | HCI 6조 프로토타입</title>
 <style>
 :root{--navy:#112c75;--blue:#2346ad;--royal:#2454ca;--ink:#162342;--muted:#687690;--line:#dfe5f3;--soft:#f3f6fd;--pale:#eaf0ff;--red:#d63d49;--bg:#f4f6fa;--green:#24aa62}
@@ -73,7 +75,7 @@ body[data-page="urgent"] .hero,body.urgent-done .hero{background:linear-gradient
 <div class="study-overlay off" id="demoOnce"><div class="study-intro"><span class="study-eyebrow">안내</span><h2>수업용 프로토타입</h2><p class="demo-once">HCI 6조 수업용 프로토타입이에요. <b>실제 민원은 접수되지 않으며</b>, 화면의 칸·온도 정보와 처리 단계는 시연용 예시예요.</p><button id="demoOk" type="button">확인</button><small class="app-ver"></small></div></div>
 <div class="study-overlay off" id="studyIntro"><div class="study-intro"><span class="study-eyebrow">HCI 6조 사용성 평가</span><h2>민원 접수 웹 체험</h2><p class="demo-once">수업용 프로토타입이에요. <b>실제 민원은 접수되지 않으며</b>, 화면의 칸·온도 정보와 처리 단계는 시연용 예시예요.</p><p>동의하면 클릭한 버튼, 화면 이동 경로, 화면별 체류시간, 과업 완료 여부, <b>접수한 민원 내용과 입력한 글</b>을 기록합니다.</p><p>입력칸에 이름이나 연락처 같은 개인정보는 쓰지 말아 주세요. 참여를 원하지 않으면 종료해 주세요.</p><label for="pid">참가자 코드</label><input id="pid" maxlength="24" placeholder="예: P01" autocomplete="off" value=""><button id="studyStart" type="button">동의하고 시작하기</button><small class="app-ver"></small></div></div>
 <script src="assets/config.js"></script>
-<script>const APP_VERSION='v2.15';document.querySelectorAll('.app-ver').forEach(e=>e.textContent='버전 '+APP_VERSION)</script>
+<script>const APP_VERSION='v2.16';document.querySelectorAll('.app-ver').forEach(e=>e.textContent='버전 '+APP_VERSION)</script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s),main=$('#main');
