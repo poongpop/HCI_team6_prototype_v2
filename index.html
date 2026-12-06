@@ -74,8 +74,8 @@ body[data-ui="C"] .opt-tag{display:inline-block;margin-left:4px;padding:1px 7px 
 <div class="toast hide" id="toast" role="status"></div>
 <div class="study-overlay off" id="demoOnce"><div class="study-intro"><span class="study-eyebrow">안내</span><h2>수업용 프로토타입</h2><p class="demo-once">HCI 6조 수업용 프로토타입이에요. <b>실제 민원은 접수되지 않으며</b>, 화면의 칸·온도 정보와 처리 단계는 시연용 예시예요.</p><button id="demoOk" type="button">확인</button><small class="app-ver"></small></div></div>
 <div class="study-overlay off" id="studyIntro"><div class="study-intro"><span class="study-eyebrow">HCI 6조 사용성 평가</span><h2>민원 접수 웹 체험</h2><p class="demo-once">수업용 프로토타입이에요. <b>실제 민원은 접수되지 않으며</b>, 화면의 칸·온도 정보와 처리 단계는 시연용 예시예요.</p><p>동의하면 클릭한 버튼, 화면 이동 경로, 화면별 체류시간, 과업 완료 여부, <b>접수한 민원 내용과 입력한 글</b>을 기록합니다.</p><p>입력칸에 이름이나 연락처 같은 개인정보는 쓰지 말아 주세요. 참여를 원하지 않으면 종료해 주세요.</p><label for="pid" id="pidLabel">참가자 코드</label><input id="pid" maxlength="24" placeholder="예: P01" autocomplete="off" value=""><button id="studyStart" type="button">동의하고 시작하기</button><small class="app-ver"></small></div></div>
-<script src="assets/config.js?v=2.19"></script><!-- 버전을 올릴 때 ?v= 숫자도 같이 바꿔야 휴대폰이 새 칸 정보를 바로 받아요 -->
-<script>const APP_VERSION='v2.19';document.querySelectorAll('.app-ver').forEach(e=>e.textContent='버전 '+APP_VERSION)</script>
+<script src="assets/config.js?v=2.21"></script><!-- 버전을 올릴 때 ?v= 숫자도 같이 바꿔야 휴대폰이 새 칸 정보를 바로 받아요 -->
+<script>const APP_VERSION='v2.21';document.querySelectorAll('.app-ver').forEach(e=>e.textContent='버전 '+APP_VERSION)</script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s),main=$('#main');
@@ -143,9 +143,11 @@ function render(){window.scrollTo(0,0);
 
 
 }
-function markOptional(){document.querySelectorAll('#main .form-label, #main .opt-toggle span').forEach(l=>{if(l.querySelector('.opt-tag'))return;l.innerHTML=l.innerHTML.replace(/<small>\(선택\)<\/small>|\(선택\)/,'<span class="opt-tag">(선택)</span>')})}
+function markOptional(){if(UI!=='C')return;document.querySelectorAll('#main .form-label, #main .opt-toggle span').forEach(l=>{if(l.querySelector('.opt-tag'))return;l.innerHTML=l.innerHTML.replace(/<small>\(선택\)<\/small>|\(선택\)/,'<span class="opt-tag">(선택)</span>')})}
 function syncUrgentC(){if(UI!=='C'||state.category!=='urgent')return;const med=state.selection==='응급환자';const roles=med?['본인','일행','다른 승객']:['피해자','목격자'];const rl=$('#roleLabel'),rg=$('#roleGrid'),dl=$('#detailLabel'),d=$('#detail');if(rl)rl.textContent=med?'환자는 누구인가요? (선택)':'신고하시는 분은 누구인가요? (선택)';if(rg&&rg.dataset.set!==roles.join()){if(!roles.includes(state.role))state.role=null;rg.dataset.set=roles.join();rg.classList.toggle('three',roles.length===3);rg.innerHTML=roles.map(r=>`<button class="role ${state.role===r?'selected':''}" data-role="${esc(r)}" aria-pressed="${state.role===r}">${esc(r)}</button>`).join('')}if(dl)dl.dataset.base=med?'환자 상태 (선택)':'가해자 인상착의 (선택)';if(d){d.dataset.ph=med?'예: 쓰러짐, 의식 없음, 호흡 곤란, 출혈 등':'복장, 키, 연령대, 몸집, 기타 특징 등을 간략하게 적어 주세요.';d.placeholder=d.dataset.ph}}
-function syncChoiceExtras(){syncUrgentC();if(state.selection==='직접 입력')setOpt(true);const ps=$('#photoSec');if(ps)ps.classList.toggle('hide',state.group==='announcement');const dl=$('#detailLabel');if(dl)dl.textContent=state.selection==='직접 입력'?'불편 내용 (필수)':dl.dataset.base;const d=$('#detail');if(d)d.placeholder=state.selection==='직접 입력'?'예시에 없는 불편을 적어 주세요.':(d.dataset.ph||(d.dataset.ph=d.placeholder));highlightMove();markOptional()}
+function syncChoiceExtras(){syncUrgentC();if(state.selection==='직접 입력')setOpt(true);const ps=$('#photoSec');if(ps)ps.classList.toggle('hide',state.group==='announcement');const dl=$('#detailLabel');if(dl)dl.textContent=state.selection==='직접 입력'?'불편 내용 (필수)':dl.dataset.base;const d=$('#detail');if(d)d.placeholder=state.selection==='직접 입력'?'예시에 없는 불편을 적어 주세요.':(d.dataset.ph||(d.dataset.ph=d.placeholder));highlightMove();markOptional();updateSubmit()}
+// 직접 입력은 글을 써야 접수 버튼이 켜짐
+function updateSubmit(){const b=document.querySelector('[data-action="submit"]');if(!b)return;const need=UI==='C'&&state.selection==='직접 입력'&&!((($('#detail')||{}).value)||'').trim();b.disabled=!state.selection||need;b.title=need?'불편 내용을 입력하면 접수할 수 있어요':''}
 function highlightMove(){document.querySelectorAll('.tc.suggest').forEach(e=>e.classList.remove('suggest'));if(state.category!=='temperature'||!state.selection)return;const mv=findMove(state.selection==='더워요'?'cool':'warm');if(!mv)return;const cell=document.querySelectorAll('.train-cars .tc')[mv.pos-1];if(cell)cell.classList.add('suggest')}
 function setOpt(open){const b=$('#optBody'),t=document.querySelector('.opt-toggle');if(!b||!t)return;const was=!b.classList.contains('hide');b.classList.toggle('hide',!open);t.setAttribute('aria-expanded',open);t.classList.toggle('open',open);if(open&&!was){b.classList.remove('reveal');void b.offsetWidth;b.classList.add('reveal')}}
 function placeAfter(){const ac=$('#afterChoice');if(!ac)return false;const sel=document.querySelector('.choice.selected');const gb=sel&&sel.closest('.group-block');if(!gb||gb.nextElementSibling===ac)return false;gb.after(ac);return true}
@@ -176,7 +178,7 @@ document.addEventListener('change',e=>{
 });
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='phone'){e.preventDefault();e.target.blur()}});
 document.addEventListener('pointerdown',e=>{const a=document.activeElement;if(a&&a.matches('input.field,textarea')&&!e.target.closest('input,textarea,label'))a.blur()});
-document.addEventListener('input',e=>{if(e.target.id==='detail'){if($('#count'))$('#count').textContent=e.target.value.length;const t=Date.now();if(!state.typeFirst)state.typeFirst=t;state.typeLast=t}});
+document.addEventListener('input',e=>{if(e.target.id==='detail'){updateSubmit();if($('#count'))$('#count').textContent=e.target.value.length;const t=Date.now();if(!state.typeFirst)state.typeFirst=t;state.typeLast=t}});
 if(state.page==='block')render();else route();
 })();
 </script>
