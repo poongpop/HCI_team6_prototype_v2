@@ -132,7 +132,7 @@ function toRow(x){
   const s=x.submission||{}, ev=x.events||[];
   const choices=ev.filter(e=>e.type==='click'&&e.label&&!NAV.test(e.label)).map(e=>e.label);
   return {
-    id:x.id, participant:x.participant, car:(x.car||'')+(x.ui==='B'?' · B안':''), ui:x.ui||'A',
+    id:x.id, participant:x.participant, car:(x.car||'')+(x.ui&&x.ui!=='A'?` · ${x.ui}안`:''), ui:x.ui||'A',
     at:s.submittedAt||x.endedAt||x.startedAt,
     success:!!x.success, result:x.success?'완료':(x.endedAt?'미완료':'중단'),
     dur:x.durationMs||((x.endedAt||Date.now())-x.startedAt),
